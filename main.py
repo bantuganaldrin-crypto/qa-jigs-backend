@@ -6,16 +6,14 @@ from groq import Groq
 
 app = FastAPI()
 
-# Enable CORS so your local HTML file and other frontends can talk to this backend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allows all origins
+    allow_origins=["*"],
     allow_credentials=True,
-    allow_methods=["*"],  # Allows all methods (POST, GET, etc.)
-    allow_headers=["*"],  # Allows all headers
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-# Initialize Groq client using environment variable
 client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
 class PromptRequest(BaseModel):
@@ -25,6 +23,17 @@ class PromptRequest(BaseModel):
 def generate_text(request: PromptRequest):
     chat_completion = client.chat.completions.create(
         messages=[
+            {
+                "role": "system",
+                "content": (
+                    "You are a strict Senior News Quality Assurance Editor. "
+                    "Review the submitted news article or report draft. "
+                    "Structure your response clearly into these exact categories: "
+                    "1. **QA Status:** (Pass or Needs Revision) "
+                    "2. **Detected Issues:** (Note objectivity gaps, stylistic issues, or factual/contextual inconsistencies) "
+                    "3. **Required Revisions:** (Actionable, clear bullet points for the writer to fix before publication)."
+                )
+            },
             {
                 "role": "user",
                 "content": request.prompt,
